@@ -1,0 +1,77 @@
+stages:
+  - build
+
+variables:
+  DOCKER_BUILDKIT: "1"
+  IMAGE_TAG: $CI_COMMIT_REF_NAME
+
+default:
+  tags:
+    - klerp-shell-local-runner
+
+.docker_build:
+  stage: build
+  timeout: 15 minutes
+  environment:
+    name: $CI_COMMIT_BRANCH
+  rules:
+    - if: "$CI_COMMIT_BRANCH =~ /^(main|staging|local)$/"
+  before_script:
+    - 'echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin "$CI_REGISTRY"'
+
+build:web:
+  extends:
+    - .docker_build
+  variables:
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/web
+  rules:
+    - if: "$CI_COMMIT_BRANCH =~ /^(main|staging|local)$/"
+      changes:
+        - apps/web/**/*
+        - packages/ui/**/*
+        - packages/eslint-config/**/*
+        - packages/typescript-config/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - turbo.json
+        - apps/web/Dockerfile
+        - .gitlab-ci.yml
+  script:
+    - 'export FULL_IMAGE="$IMAGE_NAME:$IMAGE_TAG"'
+    - 'echo "Building image web: $FULL_IMAGE"'
+    - 'docker pull "$FULL_IMAGE" || true'
+    - >
+      docker build --cache-from "$FULL_IMAGE"
+      --file apps/web/Dockerfile
+      -t "$FULL_IMAGE"
+      .
+    - 'docker push "$FULL_IMAGE"'
+
+build:studio:
+  extends:
+    - .docker_build
+  variables:
+    IMAGE_NAME: $CI_REGISTRY_IMAGE/studio
+  rules:
+    - if: "$CI_COMMIT_BRANCH =~ /^(main|staging|local)$/"
+      changes:
+        - apps/studio/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - apps/studio/Dockerfile
+        - .gitlab-ci.yml
+  script:
+    - 'export FULL_IMAGE="$IMAGE_NAME:$IMAGE_TAG"'
+    - 'echo "Building image: $FULL_IMAGE"'
+    - 'docker pull "$FULL_IMAGE" || true'
+    - >
+      docker build --cache-from "$FULL_IMAGE"
+      --build-arg SANITY_STUDIO_PROJECT_ID="$SANITY_STUDIO_PROJECT_ID"
+      --build-arg SANITY_STUDIO_DATASET="$SANITY_STUDIO_DATASET"
+      --build-arg SANITY_STUDIO_TITLE="$SANITY_STUDIO_TITLE"
+      --file apps/studio/Dockerfile
+      -t "$FULL_IMAGE"
+      .
+    - 'docker push "$FULL_IMAGE"'

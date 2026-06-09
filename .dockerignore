@@ -1,0 +1,27 @@
+# Dependencies & build outputs
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+
+# Local env & secrets
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Git & IDE
+.git
+.gitignore
+.cursor
+.vscode
+.idea
+
+# Logs & OS
+**/*.log
+.DS_Store
+Thumbs.db
+
+# Docs & misc (not needed in image)
+README.md
+**/*.md
+!apps/**/README.md

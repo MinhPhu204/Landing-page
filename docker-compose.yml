@@ -1,0 +1,26 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: web
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    env_file:
+      - apps/web/.env
+    restart: unless-stopped
+
+  studio:
+    build:
+      context: .
+      dockerfile: apps/studio/Dockerfile
+      args:
+        SANITY_STUDIO_PROJECT_ID: ${SANITY_STUDIO_PROJECT_ID}
+        SANITY_STUDIO_DATASET: ${SANITY_STUDIO_DATASET}
+        SANITY_STUDIO_TITLE: ${SANITY_STUDIO_TITLE:-Klerp Studio}
+    container_name: studio
+    ports:
+      - "${STUDIO_PORT:-3333}:3333"
+    env_file:
+      - apps/studio/.env
+    restart: unless-stopped

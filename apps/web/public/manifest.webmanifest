@@ -1,0 +1,17 @@
+{
+  "name": "KimLong Soft — ERP & AI",
+  "short_name": "KimLong Soft",
+  "description": "Enterprise ERP platform with AI for Vietnamese businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#b8860b",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
