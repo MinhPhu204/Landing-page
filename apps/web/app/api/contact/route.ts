@@ -29,6 +29,7 @@ export async function POST(req: Request) {
       phone,
       industry,
       honeypot,
+      turnstileToken,
     } = body as Record<string, unknown>
 
     if (honeypot) {
@@ -41,7 +42,6 @@ export async function POST(req: Request) {
       )
     }
 
-    /*
     if (!turnstileToken || typeof turnstileToken !== "string") {
       return NextResponse.json(
         {
@@ -98,7 +98,6 @@ export async function POST(req: Request) {
         { status: 500 }
       )
     }
-    */
 
     const fn = typeof fullName === "string" ? fullName.trim() : ""
     const jt = typeof jobTitle === "string" ? jobTitle.trim() : ""

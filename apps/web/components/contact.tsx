@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import { Turnstile } from "@marsidev/react-turnstile"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -92,7 +93,7 @@ const Contact = () => {
 
     return errs
   }
-  // const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError("")
@@ -109,6 +110,7 @@ const Contact = () => {
       industry: formData.get("industry"),
       message: formData.get("message"),
       honeypot: formData.get("honeypot"),
+      turnstileToken,
     }
 
     const errs = validate(data, acceptTerms)
@@ -125,12 +127,10 @@ const Contact = () => {
       }
       return
     }
-    /*
     if (!turnstileToken) {
       setError(t("errors.captcha_required"))
       return
     }
-    */
 
     setFieldErrors({})
     setLoading(true)
@@ -146,7 +146,7 @@ const Contact = () => {
         setSuccess(true)
         form.reset()
         setAcceptTerms(false)
-        // setTurnstileToken(null)
+        setTurnstileToken(null)
       } else {
         const resData = (await response.json()) as {
           code?: string
@@ -415,7 +415,7 @@ const Contact = () => {
                 </div>
 
                 {/* Cloudflare Turnstile */}
-                {/* <div className="mt-4 flex justify-center">
+                <div className="mt-4 flex justify-center">
                   <Turnstile
                     siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
                     onSuccess={(token) => {
@@ -424,7 +424,7 @@ const Contact = () => {
                     }}
                     onExpire={() => setTurnstileToken(null)}
                   />
-                </div> */}
+                </div>
               </div>
 
               {/* API-level error */}
